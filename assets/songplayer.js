@@ -108,7 +108,7 @@
       (c.treble || []).forEach(function (n) { all.push(n); });
       (c.bass || []).forEach(function (n) { all.push(n); });
     });
-    var staff = makeStaff(opts.id + "-staff", "both");
+    var staff = makeStaff(opts.id + "-staff", opts.clefs || "both");
     var kb = makeKeyboard(opts.id + "-kb", all);
     var box = el("div", "drill-box");
     box.appendChild(el("div", "drill-label", opts.title));
@@ -154,7 +154,7 @@
       var acc = doneCols ? cleanCols / doneCols : 0;
       sub.className = "drill-sub";
       sub.innerHTML = "<strong>" + Math.round(acc * 100) + "%</strong> of chords clean. " +
-        (acc >= 0.9 ? "That's the progression, both hands." :
+        (acc >= 0.9 ? (opts.doneText || "That's the progression, both hands.") :
          acc >= 0.7 ? "Close — loop the chords that fought back." :
          "Take it a chord at a time; there's no clock here.");
       startBtn.textContent = "Restart";
@@ -250,6 +250,28 @@
       title: "Full play-along",
       caption: "The cursor carries you through the whole song, phrase after phrase."
     });
+
+    /* Right hand alone, as block chords. The phrase lines above teach a chord's
+       notes one at a time; pressing them together is its own skill, so it gets
+       its own step before the left hand joins. */
+    var rhCols = (song.chords || []).filter(function (c) { return c.treble && c.treble.length; })
+      .map(function (c) { return { treble: c.treble }; });
+    if (rhCols.length) {
+      var wrapRH = el("div", "song-section");
+      wrapRH.appendChild(el("h3", null, song.rhChordsTitle || "Right hand — the chords, together"));
+      wrapRH.appendChild(el("p", "song-note", song.rhChordsNote ||
+        "Same right-hand notes as above, but now pressed together as chords. No left hand yet. " +
+        "Get the shape down before the cursor moves on, in any order."));
+      mount.appendChild(wrapRH);
+      chordBlock(wrapRH, {
+        id: idBase + "-rhchords",
+        clefs: "treble",
+        columns: rhCols,
+        title: "Right-hand chords",
+        doneText: "Those are the shapes. Now add the left hand below.",
+        caption: "Press every note in the column together. When all of them are down, the cursor moves on."
+      });
+    }
 
     // Optional both-hands chord pass: the harmony as block chords, hands together.
     if (song.chords && song.chords.length) {
